@@ -1,17 +1,10 @@
-# hotel_reservation_app
+# Hotel Reservation App
 
-A new Flutter project.
+[![CI](https://github.com/aidanazura1601/TMA3084_G02_103132_Hotel_Reservation_App/actions/workflows/ci.yml/badge.svg)](https://github.com/aidanazura1601/TMA3084_G02_103132_Hotel_Reservation_App/actions/workflows/ci.yml)
 
-## Getting Started
+TMA3084 Software Engineering Laboratory, Lab 06 Lesson 08 (G02, 103132).
 
-This project is a starting point for a Flutter application.
+Seaview Hotel booking app: a booking form with validation (name, phone, check-in date, hotel policy) and a room list with one expansion panel per room type.
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- 22 automated tests (validator unit tests and widget tests for REQ-12, AC1 to AC5)
+- CI runs analyze and tests with coverage, enforces 60% coverage, and uploads the coverage-report artifact

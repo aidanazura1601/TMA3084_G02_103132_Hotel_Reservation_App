@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hotel_reservation_app/booking_form_page.dart';
 
+/// Builds the booking form on a tall test screen so every widget,
+/// including the Reserve button, is visible without scrolling.
 Future<void> pumpForm(WidgetTester tester) async {
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1.0;
@@ -9,7 +11,19 @@ Future<void> pumpForm(WidgetTester tester) async {
   await tester.pumpWidget(const MaterialApp(home: BookingFormPage()));
 }
 
+/// Finds a text field by its label, so the tests do not depend on field order.
 Finder field(String label) => find.widgetWithText(TextFormField, label);
+
+/// Finds the policy checkbox by its text, not just by its type.
+final Finder policyCheckbox = find.widgetWithText(
+  CheckboxListTile,
+  'I accept the hotel policy',
+);
+
+Future<void> tapReserve(WidgetTester tester) async {
+  await tester.tap(find.text('Reserve'));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('AC1: empty form shows an error for every required field', (
@@ -17,13 +31,13 @@ void main() {
   ) async {
     await pumpForm(tester);
 
-    await tester.tap(find.text('Reserve'));
-    await tester.pump();
+    await tapReserve(tester);
 
     expect(find.text('Please enter your name'), findsOneWidget);
     expect(find.text('Please enter your phone number'), findsOneWidget);
     expect(find.text('Choose a check-in date'), findsOneWidget);
     expect(find.text('Please accept the hotel policy'), findsOneWidget);
+    expect(find.text('Choose Your Room'), findsNothing);
   });
 
   testWidgets('AC2: phone number with fewer than 10 digits is rejected', (
@@ -32,10 +46,10 @@ void main() {
     await pumpForm(tester);
 
     await tester.enterText(field('Phone number'), '12345');
-    await tester.tap(find.text('Reserve'));
-    await tester.pump();
+    await tapReserve(tester);
 
     expect(find.text('Use 10 or 11 digits, numbers only'), findsOneWidget);
+    expect(find.text('Choose Your Room'), findsNothing);
   });
 
   testWidgets('AC3: name shorter than 3 characters is rejected', (
@@ -44,9 +58,46 @@ void main() {
     await pumpForm(tester);
 
     await tester.enterText(field('Guest name'), 'Al');
-    await tester.tap(find.text('Reserve'));
-    await tester.pump();
+    await tapReserve(tester);
 
     expect(find.text('Name must have at least 3 characters'), findsOneWidget);
+    expect(find.text('Choose Your Room'), findsNothing);
+  });
+
+  testWidgets('AC4: valid details open the Choose Your Room screen', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+
+    await tester.enterText(field('Guest name'), 'Ali Hassan');
+    await tester.enterText(field('Phone number'), '0123456789');
+
+    await tester.tap(find.text('Choose check-in date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose check-in date'), findsNothing);
+
+    await tester.tap(policyCheckbox);
+    await tester.pump();
+
+    await tapReserve(tester);
+
+    expect(find.text('Choose Your Room'), findsOneWidget);
+    expect(find.text('Booking saved for Ali Hassan'), findsOneWidget);
+  });
+
+  testWidgets('AC5: typing a valid name removes the name error', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+
+    await tapReserve(tester);
+    expect(find.text('Please enter your name'), findsOneWidget);
+
+    await tester.enterText(field('Guest name'), 'Ali Hassan');
+    await tester.pump();
+
+    expect(find.text('Please enter your name'), findsNothing);
   });
 }
