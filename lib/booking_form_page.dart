@@ -86,7 +86,11 @@ class _BookingFormPageState extends State<BookingFormPage> {
     final policyError = _policyError;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book a Room')),
+      appBar: AppBar(
+        title: const Text('Book a Room'),
+        backgroundColor: const Color(0xFF3B2418),
+        foregroundColor: const Color(0xFFF2E8DA),
+      ),
       body: Form(
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -95,11 +99,59 @@ class _BookingFormPageState extends State<BookingFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF3B2418), Color(0xFF6B4A36)],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Row(
+                  children: [
+                    Hero(
+                      tag: hotelHeroTag,
+                      child: Icon(
+                        Icons.hotel,
+                        size: 48,
+                        color: Color(0xFF8EC5FF),
+                      ),
+                    ),
+                    SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Welcome to Seaview Hotel',
+                            style: TextStyle(
+                              color: Color(0xFFF2E8DA),
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Fill in your details to reserve a room',
+                            style: TextStyle(color: Color(0xFF8EC5FF)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(
                   labelText: 'Guest name',
-                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.person),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                  ),
                 ),
                 validator: validateName,
               ),
@@ -109,7 +161,12 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(
                   labelText: 'Phone number',
-                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.phone),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                  ),
                 ),
                 validator: validatePhone,
               ),
@@ -160,9 +217,18 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 onSelectionChanged: (selection) =>
                     setState(() => _room = selection.first),
               ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 350),
+                transitionBuilder: (child, animation) => ScaleTransition(
+                  scale: animation,
+                  child: FadeTransition(opacity: animation, child: child),
+                ),
+                child: _RoomPreview(key: ValueKey(_room), room: _room),
+              ),
               const SizedBox(height: 8),
               SwitchListTile(
                 title: const Text('Include breakfast'),
+                secondary: const Icon(Icons.free_breakfast),
                 value: _breakfast,
                 onChanged: (value) => setState(() => _breakfast = value),
               ),
@@ -183,10 +249,56 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   child: Text(policyError, style: errorStyle),
                 ),
               const SizedBox(height: 16),
-              FilledButton(onPressed: _submit, child: const Text('Reserve')),
+              FilledButton.icon(
+                onPressed: _submit,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                icon: const Icon(Icons.check_circle),
+                label: const Text('Reserve'),
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Shows the chosen room type; animated by the AnimatedSwitcher above.
+class _RoomPreview extends StatelessWidget {
+  const _RoomPreview({super.key, required this.room});
+
+  final RoomPreference room;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final (icon, label) = switch (room) {
+      RoomPreference.single => (Icons.single_bed, 'Single room selected'),
+      RoomPreference.double => (Icons.bed, 'Double room selected'),
+      RoomPreference.family => (Icons.family_restroom, 'Family room selected'),
+    };
+
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: scheme.onSecondaryContainer),
+          const SizedBox(width: 12),
+          Text(
+            label,
+            style: TextStyle(
+              color: scheme.onSecondaryContainer,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'room_type.dart';
 
+/// Shared Hero tag: the hotel icon flies from the form to this page.
+const hotelHeroTag = 'hotel-icon';
+
 class RoomListPage extends StatefulWidget {
   const RoomListPage({
     super.key,
@@ -29,20 +32,68 @@ class _RoomListPageState extends State<RoomListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Choose Your Room')),
+      appBar: AppBar(
+        title: const Text('Choose Your Room'),
+        backgroundColor: const Color(0xFF3B2418),
+        foregroundColor: const Color(0xFFF2E8DA),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Check-in ${widget.checkIn}',
-              style: Theme.of(context).textTheme.titleMedium,
+            Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    const Hero(
+                      tag: hotelHeroTag,
+                      child: Icon(
+                        Icons.hotel,
+                        size: 40,
+                        color: Color(0xFF3B2418),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.calendar_month, size: 18),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Check-in ${widget.checkIn}',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              const Icon(Icons.people, size: 18),
+                              const SizedBox(width: 6),
+                              Text('${widget.guests} guests'),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            Text('${widget.guests} guests'),
             const SizedBox(height: 16),
             ExpansionPanelList(
+              elevation: 2,
               expansionCallback: (index, isExpanded) {
                 setState(() {
                   _rooms[index].isExpanded = isExpanded;
@@ -54,10 +105,22 @@ class _RoomListPageState extends State<RoomListPage> {
                     canTapOnHeader: true,
                     isExpanded: room.isExpanded,
                     headerBuilder: (context, isExpanded) => ListTile(
-                      leading: Icon(room.icon),
-                      title: Text(room.name),
+                      leading: CircleAvatar(
+                        backgroundColor: scheme.primaryContainer,
+                        child: Icon(
+                          room.icon,
+                          color: scheme.onPrimaryContainer,
+                        ),
+                      ),
+                      title: Text(
+                        room.name,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
-                    body: ListTile(title: Text(room.description)),
+                    body: ListTile(
+                      leading: const Icon(Icons.info_outline),
+                      title: Text(room.description),
+                    ),
                   ),
               ],
             ),
