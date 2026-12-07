@@ -2,10 +2,17 @@ import 'package:flutter/material.dart';
 
 import 'room_list_page.dart';
 import 'room_type.dart';
+import 'services/reservation_store.dart';
 import 'validators.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  const BookingFormPage({super.key, this.reservations, this.userId = ''});
+
+  /// Where a valid booking is saved. Null means "do not save" (Lab 06 tests).
+  final ReservationStore? reservations;
+
+  /// The signed in user who makes the booking.
+  final String userId;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -46,7 +53,9 @@ class _BookingFormPageState extends State<BookingFormPage> {
     });
   }
 
-  void _submit() {
+  bool _saving = false;
+
+  Future<void> _submit() async {
     final formIsValid = _formKey.currentState!.validate();
     final dateError = validateCheckIn(_checkIn);
     final policyError = validateAgreement(_accepted);
@@ -57,6 +66,33 @@ class _BookingFormPageState extends State<BookingFormPage> {
     if (!formIsValid || dateError != null || policyError != null) return;
 
     final guest = _nameController.text.trim();
+    final store = widget.reservations;
+    if (store != null) {
+      setState(() => _saving = true);
+      try {
+        await store.save(
+          Reservation(
+            userId: widget.userId,
+            guestName: guest,
+            phone: _phoneController.text.trim(),
+            checkIn: _checkIn!,
+            guests: _guests.round(),
+            room: _room.name,
+            breakfast: _breakfast,
+          ),
+        );
+      } catch (_) {
+        if (!mounted) return;
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save the booking. Try again.')),
+        );
+        return;
+      }
+      if (!mounted) return;
+      setState(() => _saving = false);
+    }
+
     final checkInText = MaterialLocalizations.of(
       context,
     ).formatShortDate(_checkIn!);
@@ -250,7 +286,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 ),
               const SizedBox(height: 16),
               FilledButton.icon(
-                onPressed: _submit,
+                onPressed: _saving ? null : _submit,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
                 ),

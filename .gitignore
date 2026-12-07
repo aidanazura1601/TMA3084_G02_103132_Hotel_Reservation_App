@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Lab 07/08: local secrets and settings. Never commit these.
+.env
+env.json
+android/key.properties
+*.jks
+*.keystore
