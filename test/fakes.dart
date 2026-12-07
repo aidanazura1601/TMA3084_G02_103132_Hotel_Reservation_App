@@ -4,6 +4,7 @@ import 'package:hotel_reservation_app/app_services.dart';
 import 'package:hotel_reservation_app/services/ai_service.dart';
 import 'package:hotel_reservation_app/services/auth_service.dart';
 import 'package:hotel_reservation_app/services/hotel_store.dart';
+import 'package:hotel_reservation_app/services/location_service.dart';
 import 'package:hotel_reservation_app/services/reservation_store.dart';
 
 /// A fake sign in service: no Firebase, no internet.
@@ -120,14 +121,34 @@ class FakeAiService implements AiService {
   }
 }
 
+/// A fake GPS that returns whatever the test asks for.
+class FakeLocationService implements LocationService {
+  FakeLocationService([this.result = const LocationResult(
+    LocationStatus.granted,
+    latitude: 1.4650,
+    longitude: 110.4280,
+  )]);
+
+  final LocationResult result;
+  int calls = 0;
+
+  @override
+  Future<LocationResult> locate() async {
+    calls++;
+    return result;
+  }
+}
+
 AppServices fakeServices({
   FakeAuthService? auth,
   FakeHotelStore? hotels,
   FakeReservationStore? reservations,
   FakeAiService? ai,
+  FakeLocationService? location,
 }) => AppServices(
   auth: auth ?? FakeAuthService(),
   hotels: hotels ?? FakeHotelStore(),
   reservations: reservations ?? FakeReservationStore(),
   ai: ai ?? FakeAiService(answer: 'Hello'),
+  location: location ?? FakeLocationService(),
 );

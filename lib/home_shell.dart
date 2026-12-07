@@ -4,6 +4,7 @@ import 'ai_page.dart';
 import 'app_services.dart';
 import 'booking_form_page.dart';
 import 'hotels_page.dart';
+import 'map_page.dart';
 import 'profile_page.dart';
 import 'services/auth_service.dart';
 
@@ -33,6 +34,11 @@ class _HomeShellState extends State<HomeShell> {
             userId: widget.user.uid,
           ),
           HotelsPage(store: services.hotels),
+          MapPage(
+            store: services.hotels,
+            location: services.location,
+            mapTilerKey: services.mapTilerKey,
+          ),
           AiPage(service: services.ai),
           ProfilePage(auth: services.auth, user: widget.user),
         ],
@@ -43,6 +49,7 @@ class _HomeShellState extends State<HomeShell> {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.event_available), label: 'Book'),
           NavigationDestination(icon: Icon(Icons.apartment), label: 'Hotels'),
+          NavigationDestination(icon: Icon(Icons.map), label: 'Map'),
           NavigationDestination(icon: Icon(Icons.auto_awesome), label: 'Ask AI'),
           NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
         ],
