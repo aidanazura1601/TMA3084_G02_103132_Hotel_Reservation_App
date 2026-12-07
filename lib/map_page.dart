@@ -8,6 +8,17 @@ import 'services/location_service.dart';
 /// FCSIT, UNIMAS: where the map starts (Lesson 10, slide 21).
 const fcsit = LatLng(1.46829, 110.42905);
 
+/// The message for a denied permission, or null when there is nothing to say.
+String? locationProblemMessage(LocationStatus status) => switch (status) {
+  LocationStatus.denied =>
+    'Location permission is off. Tap Locate me again and choose Allow, '
+        'or allow location for this site in your browser settings.',
+  LocationStatus.deniedForever =>
+    'Location permission is blocked. Turn it on in your phone or browser '
+        'settings, then tap Locate me.',
+  _ => null,
+};
+
 /// Hotels on a MapTiler map, the user's position and the nearest hotel.
 class MapPage extends StatefulWidget {
   const MapPage({
@@ -32,6 +43,7 @@ class _MapPageState extends State<MapPage> {
   Hotel? _selected;
   LatLng? _me;
   String? _nearest;
+  String? _locationProblem;
   bool _locating = false;
 
   @override
@@ -53,12 +65,19 @@ class _MapPageState extends State<MapPage> {
     final result = await widget.location.locate();
     if (!mounted) return;
     setState(() => _locating = false);
+    final problem = locationProblemMessage(result.status);
+    if (problem != null) {
+      // Issue #4: tell the user why there is no blue dot.
+      setState(() => _locationProblem = problem);
+      return;
+    }
     if (!result.granted) return;
 
     final me = LatLng(result.latitude!, result.longitude!);
     final nearest = nearestHotel(_hotels, me.latitude, me.longitude);
     setState(() {
       _me = me;
+      _locationProblem = null;
       _nearest = nearest == null
           ? 'No hotels yet. Add some in the Hotels tab.'
           : 'Nearest hotel: ${nearest.hotel.name}, '
@@ -202,10 +221,28 @@ class _MapPageState extends State<MapPage> {
   Widget _buildList() {
     final selected = _selected;
     final nearest = _nearest;
+    final problem = _locationProblem;
+    final scheme = Theme.of(context).colorScheme;
     return SizedBox(
       height: 230,
       child: ListView(
         children: [
+          if (problem != null)
+            Card(
+              key: const ValueKey('location-problem'),
+              color: scheme.errorContainer,
+              margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              child: ListTile(
+                leading: Icon(
+                  Icons.location_disabled,
+                  color: scheme.onErrorContainer,
+                ),
+                title: Text(
+                  problem,
+                  style: TextStyle(color: scheme.onErrorContainer),
+                ),
+              ),
+            ),
           if (nearest != null)
             Card(
               color: brandBlue,
