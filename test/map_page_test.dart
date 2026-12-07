@@ -134,4 +134,72 @@ void main() {
     await pumpMap(t);
     expect(find.textContaining('Map key missing'), findsOneWidget);
   });
+
+  group('issue #4: location permission denied', () {
+    test('locationProblemMessage only speaks for denied cases', () {
+      expect(locationProblemMessage(LocationStatus.denied), isNotNull);
+      expect(locationProblemMessage(LocationStatus.deniedForever), isNotNull);
+      expect(locationProblemMessage(LocationStatus.granted), isNull);
+      expect(locationProblemMessage(LocationStatus.serviceOff), isNull);
+    });
+
+    testWidgets('denied: a message says permission is off', (t) async {
+      await pumpMap(
+        t,
+        location: FakeLocationService(
+          const LocationResult(LocationStatus.denied),
+        ),
+      );
+      await t.tap(find.byTooltip('Locate me'));
+      await t.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('location-problem')), findsOneWidget);
+      expect(
+        find.textContaining('Location permission is off'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Nearest hotel'), findsNothing);
+    });
+
+    testWidgets('denied forever: a message says how to turn it on', (
+      t,
+    ) async {
+      await pumpMap(
+        t,
+        location: FakeLocationService(
+          const LocationResult(LocationStatus.deniedForever),
+        ),
+      );
+      await t.tap(find.byTooltip('Locate me'));
+      await t.pumpAndSettle();
+
+      expect(
+        find.textContaining('Location permission is blocked'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('settings'), findsOneWidget);
+    });
+
+    testWidgets('denied: the hotel list still works', (t) async {
+      await pumpMap(
+        t,
+        location: FakeLocationService(
+          const LocationResult(LocationStatus.denied),
+        ),
+      );
+      await t.tap(find.byTooltip('Locate me'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Seaview Samarahan Inn'));
+      await t.pumpAndSettle();
+
+      expect(find.text('Selected: Seaview Samarahan Inn'), findsOneWidget);
+    });
+
+    testWidgets('granted: no permission message is shown', (t) async {
+      await pumpMap(t);
+      await t.tap(find.byTooltip('Locate me'));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('location-problem')), findsNothing);
+    });
+  });
 }
