@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Lesson 10 slide 38 and Lesson 11 slide 26: network for Firebase and map tiles,
+         location for Locate me. The template only allows INTERNET in debug builds. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <application
-        android:label="hotel_reservation_app"
+        android:label="Seaview Hotel"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
